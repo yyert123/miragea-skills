@@ -367,3 +367,11 @@ def test_howto_steps_reels_parse_lint_dry():
     assert t and len(q) == 3 and q[0][0].startswith("Save") and q[0][1]
     assert m.lint(t, q) == []
     assert m.main([str(ROOT / "howto-steps-reels/examples/steps.md"), "--dry-run"]) == 0
+
+
+def test_mistakes_reels_parse_lint_dry():
+    m = load("mistakes-reels", "mistakes")
+    t, q = m.parse((ROOT / "mistakes-reels/examples/mistakes.md").read_text())
+    assert t and len(q) == 3 and q[0][0].startswith("Reading") and q[0][1]
+    assert m.lint(t, q) == []
+    assert m.main([str(ROOT / "mistakes-reels/examples/mistakes.md"), "--dry-run"]) == 0
