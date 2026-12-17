@@ -391,3 +391,19 @@ def test_youtube_seo_pack_lint_and_build(tmp_path):
     assert m.main(["build", str(p), "--strict"]) == 0
     d = (tmp_path / "description.txt").read_text()
     assert "1:05 Captions and B-roll" in d and d.strip().endswith("#aivoiceover")
+
+
+def test_video_to_blog_lint_and_build(tmp_path):
+    m = load("video-to-blog", "blog_pack")
+    ex = ROOT / "video-to-blog/examples"
+    tr = json.loads((ex / "transcript.json").read_text())
+    md = (ex / "post.md").read_text()
+    fr = tmp_path / "frames"; fr.mkdir(); (fr / "t00004.jpg").write_bytes(b"x")
+    assert m.lint(md, tr["text"], fr, 150) == []
+    bad = md.replace("keyword: video to blog post", "keyword: zebra").replace("> Printing then", "> Invented words then").replace("t00004", "nope")
+    w = " ".join(m.lint(bad, tr["text"], fr, 150))
+    assert "keyword not in title" in w and "not found verbatim" in w and "image not found" in w
+    assert len(m.faq(md.split("---", 2)[2])) == 2 and m.ts(65) == "1:05"
+    (tmp_path / "job.json").write_text(json.dumps({"transcript": tr["text"]})); (tmp_path / "post.md").write_text(md)
+    assert m.main(["build", str(tmp_path / "post.md"), "--min-words", "150", "--strict"]) == 0
+    assert (tmp_path / "publish/images/t00004.jpg").exists() and "FAQPage" in (tmp_path / "publish/schema.jsonld").read_text()
