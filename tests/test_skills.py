@@ -407,3 +407,19 @@ def test_video_to_blog_lint_and_build(tmp_path):
     (tmp_path / "job.json").write_text(json.dumps({"transcript": tr["text"]})); (tmp_path / "post.md").write_text(md)
     assert m.main(["build", str(tmp_path / "post.md"), "--min-words", "150", "--strict"]) == 0
     assert (tmp_path / "publish/images/t00004.jpg").exists() and "FAQPage" in (tmp_path / "publish/schema.jsonld").read_text()
+
+
+def test_audio_polish_measure_and_render(tmp_path):
+    import shutil, subprocess
+    if not shutil.which("ffmpeg"):
+        pytest.skip("no ffmpeg")
+    p = load("audio-polish", "polish")
+    assert p.PRESETS["podcast"][0] == -16.0
+    assert "loudnorm=I=-14.0" in p.ln_filter(p.PRESETS["youtube"])
+    src = tmp_path / "q.wav"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i",
+                    "anoisesrc=d=4:c=pink:a=0.02", str(src)], check=True)
+    out = tmp_path / "o.wav"
+    r = p.polish(str(src), str(out), "podcast")
+    assert abs(r["after_lufs"] - (-16.0)) < 1.5 and out.exists()
+    assert p.polish(str(src), str(out), "youtube", dry=True)["target_lufs"] == -14.0
