@@ -375,3 +375,19 @@ def test_mistakes_reels_parse_lint_dry():
     assert t and len(q) == 3 and q[0][0].startswith("Reading") and q[0][1]
     assert m.lint(t, q) == []
     assert m.main([str(ROOT / "mistakes-reels/examples/mistakes.md"), "--dry-run"]) == 0
+
+
+def test_youtube_seo_pack_lint_and_build(tmp_path):
+    m = load("youtube-seo-pack", "seo_pack")
+    pack = json.loads((ROOT / "youtube-seo-pack/examples/pack.json").read_text())
+    assert m.lint(pack, 95) == []
+    assert m.ts(65) == "1:05" and m.ts(3700) == "1:01:40" and m.parse_ts("1:05") == 65
+    bad = dict(pack, title="x" * 80, chapters=[{"at": "0:05", "title": "a"}, {"at": "0:08", "title": "b"}], hashtags=["#a", "#b", "#c", "#d"])
+    w = " ".join(m.lint(bad, 95))
+    assert "70" in w and "0:00" in w and "at least 3" in w and "closer" in w and "3 hashtags" in w
+    tr = json.loads((ROOT / "video-captions/examples/transcript.json").read_text())
+    assert m.lines(tr) and m.lines(tr)[0]["start"] >= 0
+    p = tmp_path / "pack.json"; p.write_text(json.dumps(pack))
+    assert m.main(["build", str(p), "--strict"]) == 0
+    d = (tmp_path / "description.txt").read_text()
+    assert "1:05 Captions and B-roll" in d and d.strip().endswith("#aivoiceover")
