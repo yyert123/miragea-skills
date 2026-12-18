@@ -1,0 +1,440 @@
+{
+  "name": "Miragea voiceover",
+  "nodes": [
+    {
+      "id": "ffeda4e4-6f60-48db-97b2-cc1b92a6d447",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "94189d18-50ee-5d60-b3ef-ce4b60e2907d",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "miragea-voiceover",
+        "responseMode": "responseNode"
+      }
+    },
+    {
+      "id": "38cee88a-dd1a-5165-a760-9bf9731c4f7a",
+      "name": "Generate Speech",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://miragea.ai/v1/audio/generations",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "n8n-miragea-voiceover/1.0"
+            },
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $execution.id }}-speech"
+            }
+          ]
+        },
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"text\": {{ JSON.stringify($json.body.text) }}, \"actor_id\": {{ JSON.stringify($json.body.actor_id) }}, \"model\": \"expressive\", \"format\": \"mp3\" }"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_ME",
+          "name": "Miragea API key"
+        }
+      }
+    },
+    {
+      "id": "524be6b1-6bf5-5fe4-87d3-b28f6343e5d5",
+      "name": "Speech Wait",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "amount": 3,
+        "unit": "seconds"
+      },
+      "webhookId": "b1964699-a6fb-544e-8fa2-fb61227394f5"
+    },
+    {
+      "id": "1149d450-c0c1-53b2-90ad-3ab7abeccada",
+      "name": "Speech Task Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://miragea.ai/v1/tasks/{{ $('Generate Speech').item.json.task_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "n8n-miragea-voiceover/1.0"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_ME",
+          "name": "Miragea API key"
+        }
+      }
+    },
+    {
+      "id": "e8510490-cd71-5a85-a083-03b9c6e0ac46",
+      "name": "Speech Done?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "ok",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "succeeded",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "7ebe629b-90c4-57cd-8d10-0518097dac8f",
+      "name": "Download Audio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.result.audio_url }}",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "n8n-miragea-voiceover/1.0"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "4625ec57-e7c5-5de8-8bbf-46bc995cce3a",
+      "name": "Recognize Speech",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://miragea.ai/v1/subtitles/recognitions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "n8n-miragea-voiceover/1.0"
+            },
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $execution.id }}-asr"
+            }
+          ]
+        },
+        "options": {},
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "file",
+              "parameterType": "formBinaryData",
+              "inputDataFieldName": "data"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_ME",
+          "name": "Miragea API key"
+        }
+      }
+    },
+    {
+      "id": "77a40b2e-fcc6-51d1-bb36-ee55a4479ae7",
+      "name": "Captions Wait",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "amount": 3,
+        "unit": "seconds"
+      },
+      "webhookId": "2fd68cb9-863e-5a32-8d11-4d3780b7997a"
+    },
+    {
+      "id": "f0f95aa0-4595-5b5d-8f10-e0f885616266",
+      "name": "Captions Task Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://miragea.ai/v1/tasks/{{ $('Recognize Speech').item.json.task_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "n8n-miragea-voiceover/1.0"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_ME",
+          "name": "Miragea API key"
+        }
+      }
+    },
+    {
+      "id": "dba2bc08-7fd8-5758-899b-2bd03df7874c",
+      "name": "Captions Done?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1980,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "ok",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "succeeded",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "2c9dd2db-7ad2-4f2a-879a-9a9197fef952",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2200,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { audio_url: $('Speech Done?').item.json.result.audio_url, srt: $json.result.srt, language: $json.result.language } }}"
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Generate Speech",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Speech": {
+      "main": [
+        [
+          {
+            "node": "Speech Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Speech Wait": {
+      "main": [
+        [
+          {
+            "node": "Speech Task Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Speech Task Status": {
+      "main": [
+        [
+          {
+            "node": "Speech Done?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Speech Done?": {
+      "main": [
+        [
+          {
+            "node": "Download Audio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Speech Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Audio": {
+      "main": [
+        [
+          {
+            "node": "Recognize Speech",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recognize Speech": {
+      "main": [
+        [
+          {
+            "node": "Captions Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Captions Wait": {
+      "main": [
+        [
+          {
+            "node": "Captions Task Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Captions Task Status": {
+      "main": [
+        [
+          {
+            "node": "Captions Done?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Captions Done?": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Captions Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 900
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
