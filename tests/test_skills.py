@@ -423,3 +423,15 @@ def test_audio_polish_measure_and_render(tmp_path):
     r = p.polish(str(src), str(out), "podcast")
     assert abs(r["after_lufs"] - (-16.0)) < 1.5 and out.exists()
     assert p.polish(str(src), str(out), "youtube", dry=True)["target_lufs"] == -14.0
+
+
+def test_srt_polish_fix(tmp_path):
+    m = load("srt-polish", "srt_polish")
+    src = ROOT / "srt-polish/examples/bad.srt"
+    cues = m.parse(src.read_text())
+    assert len(m.lint(cues)) >= 3
+    out = tmp_path / "o.srt"
+    assert m.main([str(src), "-o", str(out)]) == 0
+    fx = m.parse(out.read_text())
+    assert m.lint(fx) == [] and len(fx) > len(cues) and "Hello there, friends" in out.read_text()
+    assert m.main([str(src), "--check"]) == 1 and m.main([str(out), "--check"]) == 0
