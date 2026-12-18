@@ -29,3 +29,4 @@
 - manim-narration: voiceover for Manim / 3Blue1Brown-style math explainer videos in a cloned voice, word-timed so animations land on spoken words (Miragea TTS + ASR)
 - video-to-blog: turn a video or podcast into a blog post with screenshots, verbatim quotes and FAQ schema (Miragea speech recognition + ffmpeg, no yt-dlp or Whisper setup)
 - srt-polish: SRT linter/fixer (subtitle generator cleanup, caption reading speed).
+- n8n-voiceover-workflow: importable n8n workflow for AI voiceover and captions (n8n text to speech, ElevenLabs alternative).
