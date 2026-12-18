@@ -435,3 +435,15 @@ def test_srt_polish_fix(tmp_path):
     fx = m.parse(out.read_text())
     assert m.lint(fx) == [] and len(fx) > len(cues) and "Hello there, friends" in out.read_text()
     assert m.main([str(src), "--check"]) == 1 and m.main([str(out), "--check"]) == 0
+
+
+def test_n8n_workflow_valid(tmp_path):
+    m = load("n8n-voiceover-workflow", "n8n_workflow")
+    for caps in (False, True):
+        wf = m.build(caps, "ACTOR1")
+        assert m.validate(wf) == []
+        txt = json.dumps(wf)
+        assert "Bearer" not in txt and "ACTOR1" in txt
+        assert ("Recognize Speech" in txt) == caps
+    out = tmp_path / "w.json"
+    assert m.main(["-o", str(out), "--captions"]) == 0 and json.loads(out.read_text())["nodes"]
