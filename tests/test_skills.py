@@ -447,3 +447,12 @@ def test_n8n_workflow_valid(tmp_path):
         assert ("Recognize Speech" in txt) == caps
     out = tmp_path / "w.json"
     assert m.main(["-o", str(out), "--captions"]) == 0 and json.loads(out.read_text())["nodes"]
+
+
+def test_dialogue_video_parse_lint_dry():
+    m = load("dialogue-video", "dialogue")
+    t, ls = m.parse((ROOT / "dialogue-video/examples/dialogue.md").read_text())
+    assert t == "Why sleep beats caffeine" and len(ls) == 4 and ls[1][0] == "Expert"
+    assert m.lint(t, ls) == [] and m.lint("x", [("A", "hi"), ("A", "again")])
+    assert m.parse_voices("Host=1, Expert=2") == {"Host": "1", "Expert": "2"}
+    assert m.main([str(ROOT / "dialogue-video/examples/dialogue.md"), "--dry-run"]) == 0
