@@ -456,3 +456,12 @@ def test_dialogue_video_parse_lint_dry():
     assert m.lint(t, ls) == [] and m.lint("x", [("A", "hi"), ("A", "again")])
     assert m.parse_voices("Host=1, Expert=2") == {"Host": "1", "Expert": "2"}
     assert m.main([str(ROOT / "dialogue-video/examples/dialogue.md"), "--dry-run"]) == 0
+
+
+def test_music_bed_ducker_filter_and_dry():
+    m = load("music-bed-ducker", "duck")
+    f = m.build_filter(10.0, -20)
+    assert "sidechaincompress" in f and "volume=-20" in f and "atrim=0:12.000" in f
+    with pytest.raises(ValueError):
+        m.build_filter(10.0, 5)
+    assert m.main(["--text", "hi", "--music", str(ROOT / "music-bed-ducker/SKILL.md"), "--dry-run"]) == 0
