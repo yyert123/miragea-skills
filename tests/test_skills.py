@@ -465,3 +465,14 @@ def test_music_bed_ducker_filter_and_dry():
     with pytest.raises(ValueError):
         m.build_filter(10.0, 5)
     assert m.main(["--text", "hi", "--music", str(ROOT / "music-bed-ducker/SKILL.md"), "--dry-run"]) == 0
+
+
+def test_tts_script_prep_normalizes():
+    m = load("tts-script-prep", "prep")
+    assert m.num_words(12500) == "twelve thousand five hundred" and m.ordinal(21) == "twenty-first"
+    s = m.prep("$1.2M, 40% in 250 ms on March 3rd, 2026. 3x with the API & Miragea at 5 PM.", {"Miragea": "Mi-ra-jee-ah"})
+    for w in ("one point two million dollars", "forty percent", "two hundred and fifty milliseconds", "March third, twenty twenty-six",
+              "three times", "A P I", "and Mi-ra-jee-ah", "five P M"):
+        assert w in s, w
+    assert m.lint(s) == [] and m.lint("Use the XYZ tool 42") 
+    assert m.main([str(ROOT / "tts-script-prep/examples/script.txt"), "--lexicon", str(ROOT / "tts-script-prep/examples/lexicon.txt")]) == 0
