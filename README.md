@@ -209,3 +209,4 @@ MIT. Skills follow the open [Agent Skills specification](https://agentskills.io/
 - **tts-script-prep**: fix scripts for AI voices (numbers, money, dates, acronyms, pronunciation lexicon) then voice with Miragea actor_id.
 - **n8n-voiceover-workflow**: generate an importable n8n workflow: text to voiceover in your cloned voice plus optional SRT captions via Miragea (n8n text to speech, faceless video automation).
 - **music-bed-ducker**: background music under an AI voiceover with automatic ducking (sidechain), fades, loop-to-fit; Miragea cloned voice (add background music to voiceover, faceless YouTube audio mix).
+- **audio-description**: accessible video: finds speech gaps, voices on-screen descriptions in your cloned voice (Miragea), ducks original audio, WebVTT output (WCAG audio description, ai voiceover accessibility).
