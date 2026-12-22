@@ -476,3 +476,17 @@ def test_tts_script_prep_normalizes():
         assert w in s, w
     assert m.lint(s) == [] and m.lint("Use the XYZ tool 42") 
     assert m.main([str(ROOT / "tts-script-prep/examples/script.txt"), "--lexicon", str(ROOT / "tts-script-prep/examples/lexicon.txt")]) == 0
+
+
+def test_audio_description_gaps_lint_and_vtt():
+    m = load("audio-description", "ad")
+    log = "silence_start: 4.0\nsilence_end: 10.0 | d\nsilence_start: 15.0"
+    gaps = m.parse_silence(log, 20.0)
+    assert gaps == [(4.0, 10.0), (15.0, 20.0)]
+    d = m.parse_descriptions((ROOT / "audio-description/examples/descriptions.md").read_text())
+    assert d[0][0] == 4.6 and m.lint(d, [(4.0, 10.0), (13.0, 18.0)]) == []
+    assert m.lint([(11.0, "hi")], gaps) and m.lint([(4.5, "We see a dog " + "word " * 40)], gaps)
+    assert "00:00:04.600 --> 00:00:06.000" in m.vtt([(4.6, 6.0, "x")])
+    assert "adelay=@1@" in m.build_mix_filter(2) and "sidechaincompress" in m.build_mix_filter(1)
+    with pytest.raises(ValueError):
+        m.parse_descriptions("no timestamp")
