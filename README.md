@@ -203,6 +203,7 @@ MIT. Skills follow the open [Agent Skills specification](https://agentskills.io/
 | `hyperframes-narration` | Voiceover for HeyGen HyperFrames (HTML to video): scene audio in your cloned voice, word-timed captions, a ready composition that lints clean |
 | `animated-captions` | Word-by-word animated captions (Hormozi highlight, karaoke, highlighter, minimal) as .ass + burned vertical MP4; ffmpeg only, no paid caption app |
 | `manim-narration` | Voiceover for Manim (3Blue1Brown-style) explainers in your cloned voice: math read aloud, animations that land on spoken words, SRT, mux for silent renders |
+| `video-reframe` | 16:9 to 9:16 / 4:5 / 1:1 reframe with blurred fill or focus crop and safe-zone captions (ffmpeg, no key) |
 | `video-to-blog` | Video, podcast or webinar to an SEO blog post: Miragea transcript, real screenshots, linted quotes/images/FAQ, Article + FAQ JSON-LD |
 
 - **srt-polish**: subtitle linter and fixer (reading speed, 42-char lines, 2 lines, cue duration, overlaps) for SRT / auto captions.
@@ -210,3 +211,4 @@ MIT. Skills follow the open [Agent Skills specification](https://agentskills.io/
 - **n8n-voiceover-workflow**: generate an importable n8n workflow: text to voiceover in your cloned voice plus optional SRT captions via Miragea (n8n text to speech, faceless video automation).
 - **music-bed-ducker**: background music under an AI voiceover with automatic ducking (sidechain), fades, loop-to-fit; Miragea cloned voice (add background music to voiceover, faceless YouTube audio mix).
 - **audio-description**: accessible video: finds speech gaps, voices on-screen descriptions in your cloned voice (Miragea), ducks original audio, WebVTT output (WCAG audio description, ai voiceover accessibility).
+- **video-reframe**: reframe 16:9 video to 9:16 / 4:5 / 1:1 for Shorts, Reels and TikTok with blurred fill or focus crop and safe-zone captions (ffmpeg, no key; horizontal to vertical video converter).
