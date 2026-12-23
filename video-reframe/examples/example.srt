@@ -1,0 +1,7 @@
+1
+00:00:00,300 --> 00:00:02,500
+Reframe once, post everywhere.
+
+2
+00:00:02,600 --> 00:00:04,500
+Captions stay above the app buttons.
