@@ -490,3 +490,17 @@ def test_audio_description_gaps_lint_and_vtt():
     assert "adelay=@1@" in m.build_mix_filter(2) and "sidechaincompress" in m.build_mix_filter(1)
     with pytest.raises(ValueError):
         m.parse_descriptions("no timestamp")
+
+
+def test_video_reframe_filters_and_safe_zone():
+    m = load("video-reframe", "reframe")
+    assert m.crop_window(1920, 1080, 1080, 1920, 0.5) == (607 // 2 * 2, 1080, 656, 0)
+    assert m.crop_window(1920, 1080, 1080, 1920, 1.0)[2] == 1920 - 606
+    g = m.build_filter(1920, 1080, "9:16", "blur", srt="a.srt")
+    assert "boxblur" in g and "subtitles=" in g and g.endswith("[v]")
+    assert "pad=1080:1920" in m.build_filter(1920, 1080, "9:16", "fit")
+    assert "MarginV" in m.subtitle_style("9:16", 1920) and m.SAFE_BOTTOM["9:16"] > m.SAFE_BOTTOM["1:1"]
+    with pytest.raises(ValueError):
+        m.crop_window(1920, 1080, 1080, 1920, 1.5)
+    with pytest.raises(ValueError):
+        m.build_filter(1920, 1080, "3:2")
