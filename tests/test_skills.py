@@ -504,3 +504,17 @@ def test_video_reframe_filters_and_safe_zone():
         m.crop_window(1920, 1080, 1080, 1920, 1.5)
     with pytest.raises(ValueError):
         m.build_filter(1920, 1080, "3:2")
+
+
+def test_voice_qa_compare_chunks_and_hints():
+    m = load("voice-qa", "qa")
+    assert m.norm("It's 3 AM, ok?") == ["it's", "three", "am", "ok"]
+    r = m.compare("Use the Miragea tool today.", "use the mira jia tool today")
+    assert r["issues"][0]["type"] == "mispronounced" and r["match"] < 1
+    assert m.compare("one two three", "one two three")["word_error_rate"] == 0
+    assert m.compare("one two three", "one three")["issues"][0]["type"] == "skipped"
+    ch = m.split_script("A b. " * 300, 200)
+    assert len(ch) > 5 and all(len(c) <= 205 for c in ch)
+    assert m.lexicon_hints(r["issues"]) == [] or "heard" in m.lexicon_hints(r["issues"])[0]
+    rep = {"match": 0.9, "words": 5, "pass": False, "chunks": [dict(index=1, match=0.9, issues=r["issues"])]}
+    assert "FAIL" in m.render(rep, 0.95)
