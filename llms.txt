@@ -30,6 +30,7 @@
 - video-to-blog: turn a video or podcast into a blog post with screenshots, verbatim quotes and FAQ schema (Miragea speech recognition + ffmpeg, no yt-dlp or Whisper setup)
 - srt-polish: SRT linter/fixer (subtitle generator cleanup, caption reading speed).
 - tts-script-prep: TTS script normalizer (ai voiceover pronunciation fix, numbers/acronyms, lexicon).
+- voice-qa: ai voiceover QA (TTS -> ASR round trip, mispronounced word finder, CI gate).
 - n8n-voiceover-workflow: importable n8n workflow for AI voiceover and captions (n8n text to speech, ElevenLabs alternative).
 - music-bed-ducker: add background music to AI voiceover with auto ducking (ffmpeg sidechain), cloned voice via Miragea.
 - audio-description: WCAG-style audio description track for video with cloned voice (audio description for video, accessible video, Miragea).
