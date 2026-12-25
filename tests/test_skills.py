@@ -518,3 +518,14 @@ def test_voice_qa_compare_chunks_and_hints():
     assert m.lexicon_hints(r["issues"]) == [] or "heard" in m.lexicon_hints(r["issues"])[0]
     rep = {"match": 0.9, "words": 5, "pass": False, "chunks": [dict(index=1, match=0.9, issues=r["issues"])]}
     assert "FAIL" in m.render(rep, 0.95)
+
+
+def test_audiobook_maker_parse_lint_metadata():
+    m = load("audiobook-maker", "audiobook")
+    b = m.parse_book((ROOT / "audiobook-maker" / "examples" / "book.md").read_text())
+    assert b["title"] == "The Lighthouse Keeper" and b["author"] == "Sample Author" and len(b["chapters"]) == 2
+    assert m.lint(b) == [] and m.lint({"chapters": []})
+    meta = m.ffmetadata(b, [1500, 2500])
+    assert "START=1500" in meta and "END=4000" in meta and "artist=Sample Author" in meta
+    assert m.chapter_list(b, [65000, 1000]).splitlines()[1].startswith("00:01:05 ")
+    assert all(len(c) <= 905 for c in m.split_text("Hello there. " * 200))
