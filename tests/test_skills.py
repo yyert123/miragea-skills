@@ -529,3 +529,14 @@ def test_audiobook_maker_parse_lint_metadata():
     assert "START=1500" in meta and "END=4000" in meta and "artist=Sample Author" in meta
     assert m.chapter_list(b, [65000, 1000]).splitlines()[1].startswith("00:01:05 ")
     assert all(len(c) <= 905 for c in m.split_text("Hello there. " * 200))
+
+
+def test_youtube_intro_outro_parse_lint_dry():
+    m = load("youtube-intro-outro", "introoutro")
+    d = m.parse((ROOT / "youtube-intro-outro/examples/channel.md").read_text())
+    assert d["name"] == "Acme Tech Reviews" and d["accent"] == "#ff4d4d" and d["outro"]
+    assert m.lint(d) == []
+    assert m.lint({**d, "accent": "red", "intro": "word " * 30})
+    z = m.zones_json()
+    assert len(z["elements"]) == 3 and z["elements"][0]["x"] + z["elements"][0]["w"] <= 1920
+    assert m.main([str(ROOT / "youtube-intro-outro/examples/channel.md"), "--dry-run"]) == 0
