@@ -540,3 +540,15 @@ def test_youtube_intro_outro_parse_lint_dry():
     z = m.zones_json()
     assert len(z["elements"]) == 3 and z["elements"][0]["x"] + z["elements"][0]["w"] <= 1920
     assert m.main([str(ROOT / "youtube-intro-outro/examples/channel.md"), "--dry-run"]) == 0
+
+
+def test_lower_thirds_parse_lint_ass():
+    m = load("lower-thirds", "lowerthirds")
+    d = m.parse((ROOT / "lower-thirds/examples/titles.md").read_text())
+    assert len(d["items"]) == 3 and d["items"][2]["start"] == 31.5 and d["accent"] == "#ff4d4d"
+    assert m.lint(d) == [] and m.lint(d, 20)
+    bad = m.parse("- 00:05-00:06 | A\n- 00:05-00:09 | B\n- nonsense")
+    assert len(m.lint(bad)) >= 3
+    a = m.ass(d, 1080, 1920)
+    assert "PlayResY: 1920" in a and a.count("Dialogue:") == 9 and "&H4D4DFF&" in a
+    assert m.main([str(ROOT / "lower-thirds/examples/titles.md"), "--dry-run"]) == 0
