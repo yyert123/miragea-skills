@@ -552,3 +552,14 @@ def test_lower_thirds_parse_lint_ass():
     a = m.ass(d, 1080, 1920)
     assert "PlayResY: 1920" in a and a.count("Dialogue:") == 9 and "&H4D4DFF&" in a
     assert m.main([str(ROOT / "lower-thirds/examples/titles.md"), "--dry-run"]) == 0
+
+
+def test_platform_export_plan_and_cli(tmp_path):
+    m = load("platform-export", "platformexport")
+    p = m.plan("shorts", 60, 1920, 1080, 30)
+    assert (p["w"], p["h"]) == (1080, 1920) and p["fps"] == 30 and any("letterbox" in x for x in p["warnings"])
+    assert m.plan("shorts", 400, 1080, 1920)["warnings"][0].startswith("shorts: video is 400s")
+    long = m.plan("linkedin", 3000, 1920, 1080)
+    assert long["vkbps"] < 8000 and long["vkbps"] * 3000 / 8 / 1024 < 200
+    assert "-movflags" in m.command("a.mp4", "b.mp4", p)
+    assert m.main(["nope.mp4"]) == 2 and m.main(["x.mp4", "--for", "bogus"]) == 2
