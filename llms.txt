@@ -34,6 +34,7 @@
 - audiobook-maker: ai audiobook maker (text to speech audiobook, chaptered M4B, cloned narrator voice).
 - youtube-intro-outro: youtube intro maker and end screen (outro) maker, voiced in your cloned Miragea voice, with end-screen zone JSON.
 - lower-thirds: lower thirds maker, animated name title overlay for interview and podcast videos, ass file and ffmpeg burn.
+- platform-export: social media video resizer and compressor, export for youtube shorts, tiktok, reels, x, linkedin with size-limit checks.
 - n8n-voiceover-workflow: importable n8n workflow for AI voiceover and captions (n8n text to speech, ElevenLabs alternative).
 - music-bed-ducker: add background music to AI voiceover with auto ducking (ffmpeg sidechain), cloned voice via Miragea.
 - audio-description: WCAG-style audio description track for video with cloned voice (audio description for video, accessible video, Miragea).
