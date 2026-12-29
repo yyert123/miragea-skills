@@ -213,6 +213,7 @@ MIT. Skills follow the open [Agent Skills specification](https://agentskills.io/
 - **youtube-intro-outro**: markdown channel brief to a voiced YouTube intro sting + 20 s end screen with video/subscribe guide zones (JSON).
 - **lower-thirds**: markdown timecode list to animated lower-third name titles (.ass + ffmpeg burn), with timing/overlap lint; no API key needed.
 - **platform-export**: one master video to upload-ready YouTube, Shorts, TikTok, Reels, X and LinkedIn files with size-cap-fitted bitrate and limit warnings; ffmpeg only.
+- **video-to-gif**: video to GIF, animated WebP or looping MP4 with two-pass palette, trim, crop and size warning for READMEs; ffmpeg only.
 - **n8n-voiceover-workflow**: generate an importable n8n workflow: text to voiceover in your cloned voice plus optional SRT captions via Miragea (n8n text to speech, faceless video automation).
 - **music-bed-ducker**: background music under an AI voiceover with automatic ducking (sidechain), fades, loop-to-fit; Miragea cloned voice (add background music to voiceover, faceless YouTube audio mix).
 - **audio-description**: accessible video: finds speech gaps, voices on-screen descriptions in your cloned voice (Miragea), ducks original audio, WebVTT output (WCAG audio description, ai voiceover accessibility).
