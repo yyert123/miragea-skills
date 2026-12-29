@@ -563,3 +563,18 @@ def test_platform_export_plan_and_cli(tmp_path):
     assert long["vkbps"] < 8000 and long["vkbps"] * 3000 / 8 / 1024 < 200
     assert "-movflags" in m.command("a.mp4", "b.mp4", p)
     assert m.main(["nope.mp4"]) == 2 and m.main(["x.mp4", "--for", "bogus"]) == 2
+
+
+def test_video_to_gif_commands_and_cli(tmp_path):
+    m = load("video-to-gif", "videogif")
+    assert m.parse_time("1:05.5") == 65.5 and m.parse_time("7") == 7
+    with pytest.raises(ValueError):
+        m.parse_time("a")
+    c = m.command("a.mp4", "a.gif", "gif", 1, 3, 320, 10)
+    assert "palettegen" in " ".join(c) and "scale=320:-2" in " ".join(c)
+    assert "libwebp" in m.command("a.mp4", "a.webp", "webp") and "libx264" in m.command("a.mp4", "a.mp4", "mp4")
+    with pytest.raises(ValueError):
+        m.command("a", "b", "avi")
+    assert m.main(["nope.mp4"]) == 2
+    v = tmp_path / "v.mp4"; v.write_bytes(b"x")
+    assert m.main([str(v), "--formats", "bogus", "--dry-run"]) == 2
