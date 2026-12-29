@@ -578,3 +578,19 @@ def test_video_to_gif_commands_and_cli(tmp_path):
     assert m.main(["nope.mp4"]) == 2
     v = tmp_path / "v.mp4"; v.write_bytes(b"x")
     assert m.main([str(v), "--formats", "bogus", "--dry-run"]) == 2
+
+
+def test_video_watermark_command_and_cli(tmp_path):
+    m = load("video-watermark", "watermark")
+    assert m.position("br", 10) == ("W-w-10", "H-h-10")
+    with pytest.raises(ValueError):
+        m.position("zz", 1)
+    c = " ".join(m.command("a.mp4", "b.mp4", logo="l.png", opacity=0.5, start=1, end=3))
+    assert "aa=0.5" in c and "between(t,1,3)" in c and "scale2ref" in c
+    t = " ".join(m.command("a.mp4", "b.mp4", text="@me: x", corner="tr"))
+    assert "drawtext" in t and "x=w-text_w-24" in t
+    with pytest.raises(ValueError):
+        m.command("a", "b")
+    with pytest.raises(ValueError):
+        m.command("a", "b", text="x", start=5, end=2)
+    assert m.main(["nope.mp4", "--text", "x"]) == 2
