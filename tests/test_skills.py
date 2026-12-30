@@ -611,3 +611,25 @@ def test_video_shot_breakdown(tmp_path):
     job = tmp_path / "shots.json"; shutil.copy(ROOT / "video-shot-breakdown" / "examples" / "shots.json", job)
     assert m.main(["build", str(job)]) == 0 and "| 1 |" in (tmp_path / "remake_script.md").read_text()
     assert m.main(["prep", "nope.mp4"]) == 2
+
+
+def test_video_stitch(tmp_path):
+    import shutil, subprocess
+    m = load("video-stitch", "stitch")
+    assert m.offsets([5, 4, 6], 1) == ([4, 7], 13)
+    infos = [{"dur": 5, "audio": True}, {"dur": 4, "audio": False}]
+    c = " ".join(m.command(["a.mp4", "b.mp4"], infos, "o.mp4", "vertical", 30, 0.5, "wipeleft"))
+    assert "xfade=transition=wipeleft:duration=0.5:offset=4.5" in c and "1080:1920" in c and "anullsrc" in c
+    with pytest.raises(ValueError):
+        m.command(["a"], [{"dur": 0.8, "audio": True}] * 2, "o", xf=0.5)
+    with pytest.raises(ValueError):
+        m.command(["a"], infos, "o", trans="bogus")
+    assert m.main(["nope.mp4"]) == 2
+    if shutil.which("ffmpeg"):
+        for n, extra in (("a", ["-f", "lavfi", "-i", "sine=f=440:d=2"]), ("b", [])):
+            src = ["-f", "lavfi", "-i", f"color=c={'red' if n=='a' else 'blue'}:s={'640x360' if n=='a' else '320x320'}:d=2"]
+            subprocess.run(["ffmpeg", "-y", "-v", "error"] + src + extra + ["-pix_fmt", "yuv420p", str(tmp_path / f"{n}.mp4")], check=True)
+        out = tmp_path / "o.mp4"
+        assert m.main([str(tmp_path / "a.mp4"), str(tmp_path / "b.mp4"), "-o", str(out), "--format", "square"]) == 0
+        d = m.probe(out)
+        assert 3.4 < d["dur"] < 3.7 and d["audio"]
