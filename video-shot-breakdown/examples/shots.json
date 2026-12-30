@@ -1,0 +1,5 @@
+{"source": "ref.mp4", "duration": 12.0, "pacing": {"shots": 3, "avg_shot_s": 4.0, "shortest_s": 3.0, "longest_s": 5.0, "cuts_per_min": 15.0},
+ "shots": [
+  {"id": 1, "start": 0.0, "end": 4.0, "dur": 4.0, "said": "Stop scrolling.", "frame": "shot001.jpg", "visual": "close-up, bold text", "remake": "Your coffee is getting cold while you scroll."},
+  {"id": 2, "start": 4.0, "end": 7.0, "dur": 3.0, "said": "", "frame": "shot002.jpg", "visual": "product pour", "remake": "-"},
+  {"id": 3, "start": 7.0, "end": 12.0, "dur": 5.0, "said": "Link below.", "frame": "shot003.jpg", "visual": "end card", "remake": "Brew it fresh. Link in bio."}]}
