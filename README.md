@@ -214,6 +214,7 @@ MIT. Skills follow the open [Agent Skills specification](https://agentskills.io/
 - **lower-thirds**: markdown timecode list to animated lower-third name titles (.ass + ffmpeg burn), with timing/overlap lint; no API key needed.
 - **platform-export**: one master video to upload-ready YouTube, Shorts, TikTok, Reels, X and LinkedIn files with size-cap-fitted bitrate and limit warnings; ffmpeg only.
 - **video-to-gif**: video to GIF, animated WebP or looping MP4 with two-pass palette, trim, crop and size warning for READMEs; ffmpeg only.
+- **video-stitch**: merge clips with crossfades; auto-matches size, fps and audio; ffmpeg only.
 - **video-watermark**: logo or text watermark with corner, opacity, size and timing; audio copied; ffmpeg only.
 - **video-shot-breakdown**: shot-by-shot breakdown of any reference video (ffmpeg scene cuts, frame per shot, Miragea ASR per shot, pacing) plus a length-linted remake voiceover in your saved voice. Inspired by rea-video; original code.
 - **n8n-voiceover-workflow**: generate an importable n8n workflow: text to voiceover in your cloned voice plus optional SRT captions via Miragea (n8n text to speech, faceless video automation).
