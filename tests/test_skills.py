@@ -594,3 +594,20 @@ def test_video_watermark_command_and_cli(tmp_path):
     with pytest.raises(ValueError):
         m.command("a", "b", text="x", start=5, end=2)
     assert m.main(["nope.mp4", "--text", "x"]) == 2
+
+
+def test_video_shot_breakdown(tmp_path):
+    m = load("video-shot-breakdown", "shots")
+    assert m.parse_cuts("pts_time:3.5 x pts_time:3.5 pts_time:9.0") == [3.5, 9.0]
+    sh = m.shots_from_cuts([0.3, 4.0, 11.9], 12.0)
+    assert [s["dur"] for s in sh] == [4.0, 8.0]
+    m.attach_speech(sh, [{"start": 1, "end": 2, "text": " hi"}, {"start": 5, "end": 6, "text": "yo"}])
+    assert sh[0]["said"] == "hi" and sh[1]["said"] == "yo"
+    assert m.pacing(sh)["shots"] == 2
+    assert m.lint({"dur": 1.0, "remake": "one two three four five", "said": ""})
+    assert not m.lint({"dur": 4.0, "remake": "short line", "said": "x"}) and not m.lint({"dur": 1, "remake": "-"})
+    assert m.lint({"dur": 4, "remake": "Same words", "said": "same words"})
+    import json, shutil
+    job = tmp_path / "shots.json"; shutil.copy(ROOT / "video-shot-breakdown" / "examples" / "shots.json", job)
+    assert m.main(["build", str(job)]) == 0 and "| 1 |" in (tmp_path / "remake_script.md").read_text()
+    assert m.main(["prep", "nope.mp4"]) == 2
