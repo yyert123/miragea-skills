@@ -633,3 +633,21 @@ def test_video_stitch(tmp_path):
         assert m.main([str(tmp_path / "a.mp4"), str(tmp_path / "b.mp4"), "-o", str(out), "--format", "square"]) == 0
         d = m.probe(out)
         assert 3.4 < d["dur"] < 3.7 and d["audio"]
+
+
+def test_transcript_cut(tmp_path):
+    import shutil
+    m = load("transcript-cut", "tcut")
+    ws = m.get_words(SAMPLE)
+    t = ws[-1]["end"] + 1
+    first = " ".join(w["text"] for w in ws[2:4])
+    merged, keeps = m.plan(ws, [first, f"{ws[6]['text']} ... {ws[8]['text']}"], t)
+    assert len(merged) == 2 and keeps[0][0] == 0 and keeps[-1][1] == t
+    assert all(b[0] >= a[1] for a, b in zip(keeps, keeps[1:]))
+    kept = m.remap(ws, merged, keeps)
+    assert len(kept) == len(ws) - 2 - 3 and kept[0]["start"] == ws[0]["start"]
+    assert all(b["start"] >= a["start"] for a, b in zip(kept, kept[1:]))
+    with pytest.raises(ValueError):
+        m.plan(ws, ["zzzz qqqq"], t)
+    assert "concat=n=3:v=1:a=1" in " ".join(m.ffmpeg_cmd("a.mp4", [(0, 1), (2, 3), (4, 5)], "o.mp4", True))
+    assert m.main(["nope.mp4", "--remove", "x"]) == 1
