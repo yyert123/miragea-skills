@@ -37,6 +37,7 @@
 - platform-export: social media video resizer and compressor, export for youtube shorts, tiktok, reels, x, linkedin with size-limit checks.
 - video-to-gif: video to gif maker, screen recording to gif for GitHub README, animated webp and looping mp4 with size warnings.
 - video-stitch: merge and combine video clips with crossfades, matching resolution, fps and audio; ffmpeg only.
+- transcript-cut: text-based video editor: remove sentences or ranges by quoting the transcript, word-accurate cuts and re-timed SRT; Miragea ASR + ffmpeg.
 - video-watermark: add logo or @handle watermark to video for tiktok, youtube shorts and reels branding; ffmpeg only.
 - video-shot-breakdown: shot by shot video analysis, reverse engineer viral video, shot list and storyboard from reference video, remake voiceover in cloned voice; ffmpeg + Miragea.
 - n8n-voiceover-workflow: importable n8n workflow for AI voiceover and captions (n8n text to speech, ElevenLabs alternative).
