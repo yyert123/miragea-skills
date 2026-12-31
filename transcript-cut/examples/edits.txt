@@ -1,0 +1,4 @@
+# one phrase per line; "..." removes everything between; @2 = second occurrence
+- so basically what I wanted to say
+- as I said ... in the intro
+- you know@2
