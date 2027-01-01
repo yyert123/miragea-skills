@@ -667,3 +667,13 @@ def test_punch_zoom(tmp_path):
         m.zoom_expr([1], 0.7, 2)
     assert "crop=100:200" in " ".join(m.command("a.mp4", "b.mp4", 100, 200, [1]))
     assert m.main(["nope.mp4", "--at", "1"]) == 2
+
+
+def test_repo_launch_video():
+    m = load("repo-launch-video", "launch")
+    d = m.parse((ROOT / "repo-launch-video/examples/README.md").read_text())
+    assert d["name"] == "Acme Editor" and len(d["features"]) == 3 and d["install"] == "pip install acme-editor"
+    assert not m.lint(d) and len(m.cards(d)) == 7
+    assert m.lint({"name": "", "tagline": "", "features": [], "install": ""})
+    assert m.main([str(ROOT / "repo-launch-video/examples/README.md"), "--dry-run"]) == 0
+    assert m.main(["nope.md"]) == 2
