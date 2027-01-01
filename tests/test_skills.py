@@ -651,3 +651,19 @@ def test_transcript_cut(tmp_path):
         m.plan(ws, ["zzzz qqqq"], t)
     assert "concat=n=3:v=1:a=1" in " ".join(m.ffmpeg_cmd("a.mp4", [(0, 1), (2, 3), (4, 5)], "o.mp4", True))
     assert m.main(["nope.mp4", "--remove", "x"]) == 1
+
+
+def test_punch_zoom(tmp_path):
+    m = load("punch-zoom", "punch_zoom")
+    cues = m.parse_srt("1\n00:00:01,000 --> 00:00:03,000\nthis is free stuff\n\n2\n00:00:04,000 --> 00:00:05,000\nnope\n")
+    assert len(cues) == 2 and cues[0][0] == 1.0
+    t = m.keyword_times(cues, ["free"])
+    assert len(t) == 1 and 1.0 <= t[0] <= 3.0
+    assert m.thin([1, 1.5, 4], 2) == [1, 4]
+    assert "between(t,1,1.7)" in m.zoom_expr([1], 0.7, 1.15)
+    with pytest.raises(ValueError):
+        m.zoom_expr([], 0.7, 1.15)
+    with pytest.raises(ValueError):
+        m.zoom_expr([1], 0.7, 2)
+    assert "crop=100:200" in " ".join(m.command("a.mp4", "b.mp4", 100, 200, [1]))
+    assert m.main(["nope.mp4", "--at", "1"]) == 2
