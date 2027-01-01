@@ -218,6 +218,7 @@ MIT. Skills follow the open [Agent Skills specification](https://agentskills.io/
 - **transcript-cut**: edit video by deleting text: quote sentences or "a ... b" ranges, cuts land on the words, re-timed SRT; Miragea ASR + ffmpeg.
 - **video-watermark**: logo or text watermark with corner, opacity, size and timing; audio copied; ffmpeg only.
 - **punch-zoom**: smooth punch-in zoom emphasis on SRT keywords or exact seconds; audio copied; ffmpeg only.
+- **repo-launch-video**: GitHub README to narrated launch video (intro, features, install card) in your cloned voice + SRT.
 - **video-shot-breakdown**: shot-by-shot breakdown of any reference video (ffmpeg scene cuts, frame per shot, Miragea ASR per shot, pacing) plus a length-linted remake voiceover in your saved voice. Inspired by rea-video; original code.
 - **n8n-voiceover-workflow**: generate an importable n8n workflow: text to voiceover in your cloned voice plus optional SRT captions via Miragea (n8n text to speech, faceless video automation).
 - **music-bed-ducker**: background music under an AI voiceover with automatic ducking (sidechain), fades, loop-to-fit; Miragea cloned voice (add background music to voiceover, faceless YouTube audio mix).
