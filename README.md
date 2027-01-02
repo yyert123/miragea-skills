@@ -219,6 +219,7 @@ MIT. Skills follow the open [Agent Skills specification](https://agentskills.io/
 - **video-watermark**: logo or text watermark with corner, opacity, size and timing; audio copied; ffmpeg only.
 - **punch-zoom**: smooth punch-in zoom emphasis on SRT keywords or exact seconds; audio copied; ffmpeg only.
 - **progress-bar**: retention progress bar overlay for Shorts/TikTok/Reels (top/bottom, color, margin); audio copied; ffmpeg only.
+- **speed-ramp**: fast-forward chosen ranges or auto-detected silence (4x-8x, pitch-safe audio, mute option); ffmpeg only.
 - **repo-launch-video**: GitHub README to narrated launch video (intro, features, install card) in your cloned voice + SRT.
 - **video-shot-breakdown**: shot-by-shot breakdown of any reference video (ffmpeg scene cuts, frame per shot, Miragea ASR per shot, pacing) plus a length-linted remake voiceover in your saved voice. Inspired by rea-video; original code.
 - **n8n-voiceover-workflow**: generate an importable n8n workflow: text to voiceover in your cloned voice plus optional SRT captions via Miragea (n8n text to speech, faceless video automation).
