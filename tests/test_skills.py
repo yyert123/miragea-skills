@@ -695,3 +695,29 @@ def test_progress_bar(tmp_path):
                         "-i", "sine=d=2", "-shortest", "-pix_fmt", "yuv420p", str(src)], capture_output=True, check=True)
         assert m.main([str(src)]) == 0 and (tmp_path / "a_bar.mp4").exists()
     assert m.main(["nope.mp4"]) == 2
+
+
+def test_speed_ramp(tmp_path):
+    import shutil, subprocess
+    m = load("speed-ramp", "speed_ramp")
+    assert m.ts("1:05.5") == 65.5 and m.ts("7") == 7
+    r = m.parse_ranges(["1:00-1:10:8x", "10-20:4x"])
+    assert r[0] == (10, 20, 4.0) and r[1][2] == 8.0
+    for bad in (["x"], ["5-3:2x"], ["1-5:2x", "4-8:2x"]):
+        with pytest.raises(ValueError):
+            m.parse_ranges(bad)
+    segs = m.plan(30, r[:1])
+    assert segs == [(0, 10, 1.0), (10, 20, 4.0), (20, 30, 1.0)] and m.out_duration(segs) == 22.5
+    assert m.atempo(8) == "atempo=2.0,atempo=2.0,atempo=2.0000"
+    log = "silence_start: 2.0\nsilence_end: 5.5 | silence_duration: 3.5\nsilence_start: 7\nsilence_end: 7.4"
+    assert m.silences(log, 1.0) == [(2.0, 5.5)]
+    assert "volume=0" in m.filt(segs, True, True) and "a=0" in m.filt(segs, False)
+    assert m.main(["nope.mp4", "--range", "1-2:2x"]) == 2
+    if shutil.which("ffmpeg"):
+        src = tmp_path / "a.mp4"
+        subprocess.run(["ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=blue:s=160x120:d=6:r=10", "-f", "lavfi",
+                        "-i", "sine=d=6", "-shortest", "-pix_fmt", "yuv420p", str(src)], capture_output=True, check=True)
+        assert m.main([str(src), "--range", "1-5:4x"]) == 0
+        d, a = m.probe(str(tmp_path / "a_ramp.mp4"))
+        assert a and 2.8 < d < 3.4
+        assert m.main([str(src)]) == 2
