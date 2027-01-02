@@ -677,3 +677,21 @@ def test_repo_launch_video():
     assert m.lint({"name": "", "tagline": "", "features": [], "install": ""})
     assert m.main([str(ROOT / "repo-launch-video/examples/README.md"), "--dry-run"]) == 0
     assert m.main(["nope.md"]) == 2
+
+
+def test_progress_bar(tmp_path):
+    import shutil, subprocess
+    m = load("progress-bar", "progress_bar")
+    f = m.filt(10, 180, h=8, pos="top")
+    assert "min(t/10,1)" in f and "-180+180" in f and "y=0" in f
+    assert "y=main_h-8-0" in m.filt(5, 180)
+    assert "0xffcc00" in " ".join(m.command("a", "b", "f", 5, 180, 8, "ffcc00"))
+    for bad in (lambda: m.filt(0, 180), lambda: m.filt(5, 180, pos="x"), lambda: m.color("zz")):
+        with pytest.raises(ValueError):
+            bad()
+    if shutil.which("ffmpeg"):
+        src = tmp_path / "a.mp4"
+        subprocess.run(["ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=blue:s=180x320:d=2:r=10", "-f", "lavfi",
+                        "-i", "sine=d=2", "-shortest", "-pix_fmt", "yuv420p", str(src)], capture_output=True, check=True)
+        assert m.main([str(src)]) == 0 and (tmp_path / "a_bar.mp4").exists()
+    assert m.main(["nope.mp4"]) == 2
