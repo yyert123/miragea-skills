@@ -41,6 +41,7 @@
 - video-watermark: add logo or @handle watermark to video for tiktok, youtube shorts and reels branding; ffmpeg only.
 - punch-zoom: auto punch in zoom video editor, hormozi style emphasis zooms from SRT keywords; ffmpeg only.
 - progress-bar: youtube shorts progress bar, tiktok video maker retention bar overlay; ffmpeg only.
+- speed-ramp: video speed ramp, speed up screen recording, fast forward dead air; ffmpeg only.
 - repo-launch-video: github readme to launch video, open source promo video with ai voiceover; Miragea voice.
 - video-shot-breakdown: shot by shot video analysis, reverse engineer viral video, shot list and storyboard from reference video, remake voiceover in cloned voice; ffmpeg + Miragea.
 - n8n-voiceover-workflow: importable n8n workflow for AI voiceover and captions (n8n text to speech, ElevenLabs alternative).
